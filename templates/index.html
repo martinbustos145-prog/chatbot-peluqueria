@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💈 Barbería El Corte - Asistente Virtual</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .chat-container {
+            width: 100%;
+            max-width: 450px;
+            height: 700px;
+            max-height: 90vh;
+            background: white;
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, #d4af37 0%, #b8860b 100%);
+            color: white;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .avatar {
+            width: 50px;
+            height: 50px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+        }
+
+        .header-info h1 {
+            font-size: 18px;
+            margin-bottom: 3px;
+        }
+
+        .header-info p {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        .status-online {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: #4ade80;
+            border-radius: 50%;
+            margin-right: 5px;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: #f0f2f5;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 10px 14px;
+            border-radius: 18px;
+            font-size: 14px;
+            line-height: 1.4;
+            word-wrap: break-word;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message.bot {
+            background: white;
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+        }
+
+        .message.user {
+            background: #d4af37;
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+        }
+
+        .typing-indicator {
+            background: white;
+            padding: 12px 16px;
+            border-radius: 18px;
+            border-bottom-left-radius: 4px;
+            align-self: flex-start;
+            display: none;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+        }
+
+        .typing-indicator.active {
+            display: flex;
+            gap: 4px;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: #999;
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+            30% { transform: translateY(-8px); opacity: 1; }
+        }
+
+        .chat-input {
+            padding: 15px;
+            background: white;
+            display: flex;
+            gap: 10px;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid #d1d5db;
+            border-radius: 25px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .chat-input input:focus {
+            border-color: #d4af37;
+        }
+
+        .chat-input button {
+            padding: 12px 20px;
+            background: #d4af37;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: background 0.2s;
+        }
+
+        .chat-input button:hover {
+            background: #b8860b;
+        }
+
+        .chat-input button:disabled {
+            background: #d1d5db;
+            cursor: not-allowed;
+        }
+
+        /* Scrollbar más lindo */
+        .chat-messages::-webkit-scrollbar {
+            width: 6px;
+        }
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: #d1d5db;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <div class="chat-header">
+            <div class="avatar">💈</div>
+            <div class="header-info">
+                <h1>Barbería El Corte</h1>
+                <p><span class="status-online"></span>En línea · Responde al instante</p>
+            </div>
+        </div>
+
+        <div class="chat-messages" id="chat-messages">
+            <div class="message bot">¡Hola! Soy el asistente virtual de Barbería El Corte. ¿En qué te puedo ayudar? 💈</div>
+            <div class="typing-indicator" id="typing">
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+            </div>
+        </div>
+
+        <div class="chat-input">
+            <input type="text" id="input-mensaje" placeholder="Escribí tu mensaje..." autocomplete="off">
+            <button id="btn-enviar">Enviar</button>
+        </div>
+    </div>
+
+    <script>
+        const chatMessages = document.getElementById('chat-messages');
+        const inputMensaje = document.getElementById('input-mensaje');
+        const btnEnviar = document.getElementById('btn-enviar');
+        const typing = document.getElementById('typing');
+
+        // ID de sesión único para esta conversación
+        const sessionId = 'sess_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+        let historial = [];
+
+        function agregarMensaje(texto, tipo) {
+            const msg = document.createElement('div');
+            msg.className = 'message ' + tipo;
+            msg.textContent = texto;
+            chatMessages.insertBefore(msg, typing);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function mostrarTyping(mostrar) {
+            typing.classList.toggle('active', mostrar);
+            if (mostrar) chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        async function enviarMensaje() {
+            const mensaje = inputMensaje.value.trim();
+            if (!mensaje) return;
+
+            agregarMensaje(mensaje, 'user');
+            historial.push({ role: 'user', content: mensaje });
+            inputMensaje.value = '';
+            btnEnviar.disabled = true;
+            mostrarTyping(true);
+
+            try {
+                const response = await fetch('/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        mensaje: mensaje,
+                        historial: historial.slice(0, -1),
+                        session_id: sessionId
+                    })
+                });
+
+                const data = await response.json();
+                mostrarTyping(false);
+                agregarMensaje(data.respuesta, 'bot');
+                historial.push({ role: 'assistant', content: data.respuesta });
+            } catch (error) {
+                mostrarTyping(false);
+                agregarMensaje('Ups, hubo un problema. Escribinos al (261) 555-1234.', 'bot');
+            } finally {
+                btnEnviar.disabled = false;
+                inputMensaje.focus();
+            }
+        }
+
+        btnEnviar.addEventListener('click', enviarMensaje);
+        inputMensaje.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') enviarMensaje();
+        });
+
+        inputMensaje.focus();
+    </script>
+</body>
+</html>

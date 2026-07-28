@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyc
+
+# VS Code
+.vscode/
+
+# Credenciales (NUNCA subir)
+.env
+
+# Logs de conversaciones (datos sensibles de clientes)
+conversaciones/
+
+# Sistema
+Thumbs.db
+.DS_Store
